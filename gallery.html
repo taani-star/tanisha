@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Photos — Tanisha Agrawal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cream: #F5F0E8; --ink: #1A1410; --red: #C8372D;
+    --gold: #D4922B; --teal: #1D7E6A; --navy: #1B3A5C; --warm-gray: #8C8070;
+  }
+  body { background: var(--ink); color: #fff; font-family: 'Source Serif 4', Georgia, serif; overflow-x: hidden; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.2rem 4rem; background: rgba(26,20,16,0.95);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(8px);
+  }
+  .nav-logo { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.1rem; font-weight: 700; color: #fff; text-decoration: none; }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a { text-decoration: none; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.45); transition: color 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--gold); }
+
+  .page-header {
+    padding: 9rem 4rem 4rem;
+    display: flex; align-items: flex-end; justify-content: space-between;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .page-header-eyebrow { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.8rem; }
+  .page-header h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(3rem, 5vw, 5rem); font-weight: 700; line-height: 1; }
+  .page-header h1 em { font-style: italic; color: var(--gold); }
+  .photo-count { font-size: 0.85rem; color: rgba(255,255,255,0.4); }
+
+  .filter-bar {
+    display: flex; gap: 0.5rem; flex-wrap: wrap;
+    padding: 1.5rem 4rem; border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .filter-btn {
+    padding: 0.4rem 1rem; border: 1px solid rgba(255,255,255,0.15);
+    background: none; cursor: pointer; font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase;
+    color: rgba(255,255,255,0.5); transition: all 0.2s;
+  }
+  .filter-btn:hover, .filter-btn.active { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+
+  .gallery { padding: 2rem 4rem 5rem; columns: 3; column-gap: 1rem; }
+
+  .gallery-item {
+    break-inside: avoid; margin-bottom: 1rem;
+    position: relative; overflow: hidden; cursor: pointer;
+    background: #2a2420;
+  }
+
+  .gallery-item img {
+    width: 100%; display: block;
+    transition: transform 0.4s ease, filter 0.4s ease;
+    filter: brightness(0.9);
+  }
+
+  .gallery-item:hover img { transform: scale(1.04); filter: brightness(0.6); }
+
+  .gallery-item-overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 1.5rem; opacity: 0; transition: opacity 0.3s;
+    background: linear-gradient(to top, rgba(26,20,16,0.85) 0%, transparent 60%);
+  }
+  .gallery-item:hover .gallery-item-overlay { opacity: 1; }
+
+  .gallery-item-tag { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.3rem; }
+  .gallery-item-caption { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.1rem; font-weight: 600; color: #fff; line-height: 1.3; }
+
+  /* placeholder tiles for demo */
+  .photo-placeholder {
+    width: 100%; display: block;
+    background: #2a2420;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; color: rgba(255,255,255,0.2);
+    font-style: italic; letter-spacing: 0.05em;
+  }
+
+  /* LIGHTBOX */
+  .lightbox {
+    display: none; position: fixed; inset: 0;
+    background: rgba(10,8,6,0.95); z-index: 300;
+    align-items: center; justify-content: center;
+    flex-direction: column;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox-img { max-width: 80vw; max-height: 75vh; object-fit: contain; }
+  .lightbox-placeholder {
+    max-width: 80vw; width: 600px; height: 400px;
+    background: #2a2420; display: flex; align-items: center; justify-content: center;
+    font-style: italic; color: rgba(255,255,255,0.3);
+  }
+  .lightbox-caption { margin-top: 1.2rem; text-align: center; }
+  .lightbox-caption strong { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; display: block; margin-bottom: 0.2rem; }
+  .lightbox-caption span { font-size: 0.82rem; color: rgba(255,255,255,0.45); letter-spacing: 0.06em; text-transform: uppercase; }
+  .lightbox-close { position: absolute; top: 2rem; right: 2.5rem; background: none; border: none; color: rgba(255,255,255,0.5); font-size: 2rem; cursor: pointer; transition: color 0.2s; }
+  .lightbox-close:hover { color: #fff; }
+  .lightbox-nav { position: absolute; top: 50%; transform: translateY(-50%); background: none; border: 1px solid rgba(255,255,255,0.2); color: #fff; font-size: 1.5rem; cursor: pointer; padding: 0.8rem 1.2rem; transition: all 0.2s; }
+  .lightbox-nav:hover { background: rgba(255,255,255,0.1); }
+  .lightbox-prev { left: 2rem; }
+  .lightbox-next { right: 2rem; }
+
+  footer { background: rgba(0,0,0,0.4); padding: 2rem 4rem; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.06); }
+  footer p { color: rgba(255,255,255,0.3); font-size: 0.8rem; }
+  .footer-name { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1rem; color: rgba(255,255,255,0.5); }
+
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .page-header { padding: 7rem 1.5rem 3rem; flex-direction: column; gap: 1rem; align-items: flex-start; }
+    .filter-bar { padding: 1rem 1.5rem; }
+    .gallery { columns: 2; padding: 1.5rem; }
+    footer { flex-direction: column; gap: 0.5rem; text-align: center; padding: 2rem 1.5rem; }
+  }
+  @media (max-width: 580px) {
+    .gallery { columns: 1; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Tanisha Agrawal</a>
+  <ul class="nav-links">
+    <li><a href="index.html#about">About</a></li>
+    <li><a href="index.html#projects">Work</a></li>
+    <li><a href="index.html#resume">CV</a></li>
+    <li><a href="blog.html">Writing</a></li>
+    <li><a href="gallery.html" class="active">Photos</a></li>
+    <li><a href="index.html#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<header class="page-header">
+  <div>
+    <p class="page-header-eyebrow">Through the Lens</p>
+    <h1>Photo<br><em>Journal</em></h1>
+  </div>
+  <span class="photo-count" id="photo-count">12 photographs</span>
+</header>
+
+<div class="filter-bar">
+  <button class="filter-btn active" onclick="filterPhotos('all', this)">All</button>
+  <button class="filter-btn" onclick="filterPhotos('Travel', this)">Travel</button>
+  <button class="filter-btn" onclick="filterPhotos('Conferences', this)">Conferences</button>
+  <button class="filter-btn" onclick="filterPhotos('Fieldwork', this)">Fieldwork</button>
+  <button class="filter-btn" onclick="filterPhotos('People', this)">People</button>
+</div>
+
+<div class="gallery" id="gallery"></div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+  <button class="lightbox-nav lightbox-prev" onclick="navLightbox(-1)">&#8592;</button>
+  <div class="lightbox-placeholder" id="lightbox-img-wrap">Your photo</div>
+  <div class="lightbox-caption">
+    <strong id="lightbox-caption"></strong>
+    <span id="lightbox-tag"></span>
+  </div>
+  <button class="lightbox-nav lightbox-next" onclick="navLightbox(1)">&#8594;</button>
+</div>
+
+<footer>
+  <span class="footer-name">Tanisha Agrawal</span>
+  <p>© 2025 · All rights reserved</p>
+  <p>tanishaagrawal.com</p>
+</footer>
+
+<script>
+const photos = [
+  { tag: 'Travel', caption: 'Geneva, Switzerland', height: 320, src: null },
+  { tag: 'Conferences', caption: 'UN Headquarters, New York', height: 240, src: null },
+  { tag: 'Fieldwork', caption: 'Bangkok, Thailand', height: 380, src: null },
+  { tag: 'People', caption: 'Washington D.C. Rally', height: 260, src: null },
+  { tag: 'Travel', caption: 'Brussels, Belgium', height: 300, src: null },
+  { tag: 'Conferences', caption: 'Model UN Conference', height: 220, src: null },
+  { tag: 'Fieldwork', caption: 'Rural South Asia', height: 350, src: null },
+  { tag: 'Travel', caption: 'Istanbul, Turkey', height: 270, src: null },
+  { tag: 'People', caption: 'Community Forum', height: 240, src: null },
+  { tag: 'Fieldwork', caption: 'Refugee Camp Visit', height: 300, src: null },
+  { tag: 'Conferences', caption: 'Policy Summit, D.C.', height: 260, src: null },
+  { tag: 'Travel', caption: 'Nairobi, Kenya', height: 320, src: null },
+];
+
+let currentIndex = 0;
+let visiblePhotos = [...photos];
+
+function renderGallery(list) {
+  visiblePhotos = list;
+  document.getElementById('photo-count').textContent = `${list.length} photograph${list.length !== 1 ? 's' : ''}`;
+  document.getElementById('gallery').innerHTML = list.map((p, i) => `
+    <div class="gallery-item" onclick="openLightbox(${photos.indexOf(p)})">
+      <div class="photo-placeholder" style="height:${p.height}px">${p.caption}</div>
+      <div class="gallery-item-overlay">
+        <span class="gallery-item-tag">${p.tag}</span>
+        <span class="gallery-item-caption">${p.caption}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterPhotos(tag, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGallery(tag === 'all' ? photos : photos.filter(p => p.tag === tag));
+}
+
+function openLightbox(i) {
+  currentIndex = i;
+  updateLightbox();
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function updateLightbox() {
+  const p = photos[currentIndex];
+  document.getElementById('lightbox-img-wrap').textContent = p.caption;
+  document.getElementById('lightbox-caption').textContent = p.caption;
+  document.getElementById('lightbox-tag').textContent = p.tag;
+}
+
+function navLightbox(dir) {
+  currentIndex = (currentIndex + dir + photos.length) % photos.length;
+  updateLightbox();
+}
+
+function closeLightbox(e) {
+  if (!e || e.target === document.getElementById('lightbox') || e.currentTarget.classList.contains('lightbox-close')) {
+    document.getElementById('lightbox').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('lightbox').classList.contains('open')) return;
+  if (e.key === 'ArrowRight') navLightbox(1);
+  if (e.key === 'ArrowLeft') navLightbox(-1);
+  if (e.key === 'Escape') closeLightbox();
+});
+
+renderGallery(photos);
+</script>
+</body>
+</html>

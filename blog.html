@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Writing — Tanisha Agrawal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cream: #F5F0E8; --ink: #1A1410; --red: #C8372D;
+    --gold: #D4922B; --teal: #1D7E6A; --navy: #1B3A5C; --warm-gray: #8C8070;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--cream); color: var(--ink); font-family: 'Source Serif 4', Georgia, serif; font-size: 16px; line-height: 1.6; overflow-x: hidden; }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.2rem 4rem; background: var(--cream);
+    border-bottom: 1px solid rgba(26,20,16,0.12);
+  }
+  .nav-logo { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.1rem; font-weight: 700; color: var(--ink); text-decoration: none; }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a { text-decoration: none; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--warm-gray); transition: color 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--red); }
+
+  .page-header {
+    background: var(--navy); padding: 9rem 4rem 5rem;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: end;
+  }
+  .page-header-eyebrow { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.8rem; }
+  .page-header h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(3rem, 5vw, 5rem); font-weight: 700; color: #fff; line-height: 1; }
+  .page-header h1 em { font-style: italic; color: var(--gold); }
+  .page-header-desc { color: rgba(255,255,255,0.65); font-size: 1rem; line-height: 1.8; align-self: end; }
+
+  .blog-main { max-width: 1200px; margin: 0 auto; padding: 5rem 4rem; }
+
+  .filter-bar {
+    display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 3rem;
+    border-bottom: 1px solid rgba(26,20,16,0.15); padding-bottom: 1.5rem;
+  }
+  .filter-btn {
+    padding: 0.4rem 1rem; border: 1px solid rgba(26,20,16,0.2);
+    background: none; cursor: pointer; font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--warm-gray); transition: all 0.2s;
+  }
+  .filter-btn:hover, .filter-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  .blog-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+
+  .blog-card {
+    background: #fff; border: 1px solid rgba(26,20,16,0.1);
+    cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+    display: flex; flex-direction: column;
+  }
+  .blog-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(26,20,16,0.1); }
+
+  .blog-card-color { height: 6px; }
+  .blog-card-body { padding: 1.8rem; flex: 1; display: flex; flex-direction: column; }
+  .blog-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .blog-tag { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--red); font-weight: 600; }
+  .blog-date { font-size: 0.78rem; color: var(--warm-gray); }
+  .blog-card h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.35rem; font-weight: 700; line-height: 1.3; margin-bottom: 0.8rem; }
+  .blog-card p { font-size: 0.9rem; color: #555; line-height: 1.7; flex: 1; }
+  .blog-read { display: inline-block; margin-top: 1.5rem; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red); font-weight: 600; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(26,20,16,0.6);
+    z-index: 200; align-items: flex-start; justify-content: center;
+    overflow-y: auto; padding: 2rem;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--cream); max-width: 720px; width: 100%;
+    margin: auto; padding: 3.5rem; position: relative;
+  }
+  .modal-close {
+    position: absolute; top: 1.5rem; right: 1.5rem;
+    background: none; border: none; cursor: pointer;
+    font-size: 1.5rem; color: var(--warm-gray); line-height: 1;
+  }
+  .modal-tag { font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--red); font-weight: 600; margin-bottom: 0.5rem; }
+  .modal h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2.2rem; font-weight: 700; line-height: 1.2; margin-bottom: 0.5rem; }
+  .modal-byline { font-size: 0.85rem; color: var(--warm-gray); margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid rgba(26,20,16,0.15); font-style: italic; }
+  .modal-content { font-size: 1rem; line-height: 1.9; color: #333; }
+  .modal-content p { margin-bottom: 1.3rem; }
+
+  footer { background: var(--ink); padding: 2rem 4rem; display: flex; justify-content: space-between; align-items: center; }
+  footer p { color: rgba(255,255,255,0.4); font-size: 0.8rem; }
+  .footer-name { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1rem; color: rgba(255,255,255,0.6); }
+
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .page-header { grid-template-columns: 1fr; padding: 7rem 1.5rem 3rem; }
+    .blog-main { padding: 3rem 1.5rem; }
+    .blog-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 0.5rem; text-align: center; padding: 2rem 1.5rem; }
+    .modal { padding: 2rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">Tanisha Agrawal</a>
+  <ul class="nav-links">
+    <li><a href="index.html#about">About</a></li>
+    <li><a href="index.html#projects">Work</a></li>
+    <li><a href="index.html#resume">CV</a></li>
+    <li><a href="blog.html" class="active">Writing</a></li>
+    <li><a href="gallery.html">Photos</a></li>
+    <li><a href="index.html#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<header class="page-header">
+  <div>
+    <p class="page-header-eyebrow">Essays & Analysis</p>
+    <h1>My<br><em>Writing</em></h1>
+  </div>
+  <p class="page-header-desc">
+    Thoughts on geopolitics, diplomacy, human rights, and the stories that don't make front pages.
+    All views are my own.
+  </p>
+</header>
+
+<main class="blog-main">
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterPosts('all', this)">All</button>
+    <button class="filter-btn" onclick="filterPosts('Policy', this)">Policy</button>
+    <button class="filter-btn" onclick="filterPosts('Human Rights', this)">Human Rights</button>
+    <button class="filter-btn" onclick="filterPosts('Diplomacy', this)">Diplomacy</button>
+    <button class="filter-btn" onclick="filterPosts('Climate', this)">Climate</button>
+    <button class="filter-btn" onclick="filterPosts('Opinion', this)">Opinion</button>
+  </div>
+
+  <div class="blog-grid" id="blog-grid"></div>
+</main>
+
+<!-- POST MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModal()">&times;</button>
+    <p class="modal-tag" id="modal-tag"></p>
+    <h2 id="modal-title"></h2>
+    <p class="modal-byline" id="modal-byline"></p>
+    <div class="modal-content" id="modal-content"></div>
+  </div>
+</div>
+
+<footer>
+  <span class="footer-name">Tanisha Agrawal</span>
+  <p>© 2025 · All rights reserved</p>
+  <p>tanishaagrawal.com</p>
+</footer>
+
+<script>
+const colors = ['#1B3A5C','#C8372D','#1D7E6A','#D4922B','#1B3A5C','#C8372D'];
+
+const posts = [
+  {
+    tag: 'Policy',
+    date: 'March 2025',
+    title: 'Sanctions and Civilian Harm: Who Really Pays the Price?',
+    excerpt: 'Economic sanctions are often framed as a non-violent tool of coercion, but the human cost on ordinary citizens is a story rarely told in full.',
+    content: `<p>Economic sanctions are often framed as a non-violent alternative to military intervention — a clean, bloodless way to punish rogue regimes. But the evidence tells a different story.</p><p>From Iran to Venezuela, the cascading effects of broad sanctions regimes fall disproportionately on civilians: medicine becomes scarce, food prices spike, and the professional class emigrates. Meanwhile, political elites insulate themselves through access to black markets and offshore wealth.</p><p>The question is not whether sanctions work in theory, but whether the mechanism by which they work — mass civilian suffering — is ethically defensible. This essay argues for a more targeted, "smart sanctions" framework that focuses pressure on decision-makers rather than populations.</p><p>The 21st century demands a more sophisticated toolkit. Blanket sanctions are a blunt instrument in an era that requires precision.</p>`
+  },
+  {
+    tag: 'Human Rights',
+    date: 'January 2025',
+    title: 'The Invisible Crisis: Statelessness in South and Southeast Asia',
+    excerpt: 'Over 10 million people worldwide are stateless — without citizenship, without rights, without a voice. This is their story.',
+    content: `<p>Citizenship is so fundamental that most people never think about it. You are born, registered, and assumed to belong somewhere. But for over 10 million people worldwide, that assumption is false.</p><p>Stateless populations — the Rohingya in Myanmar, the Bihari in Bangladesh, the hill tribe people in Thailand — exist in a legal limbo. They cannot access healthcare, education, or formal employment. They cannot own property, vote, or even marry legally in many jurisdictions.</p><p>The 1954 and 1961 UN Conventions on Statelessness are rarely implemented. Most states have simply not ratified them. The UNHCR's #IBelong campaign set a 2024 target to end statelessness — we are nowhere near that goal.</p><p>Solutions exist: simplified naturalization pathways, civil birth registration, and regional cooperation frameworks. What is lacking is political will.</p>`
+  },
+  {
+    tag: 'Diplomacy',
+    date: 'November 2024',
+    title: 'Track II Diplomacy: Can Back Channels Save Front-Line Conflicts?',
+    excerpt: 'When official negotiations collapse, unofficial dialogues between academics, businesspeople, and civil society sometimes succeed where diplomats fail.',
+    content: `<p>In 1993, a secret channel facilitated by Norwegian academics produced the Oslo Accords — one of the most dramatic diplomatic breakthroughs of the late 20th century. It was not achieved at a formal negotiating table, but in a farmhouse outside Oslo, far from the cameras.</p><p>Track II diplomacy — unofficial dialogue between influential non-state actors — has a long and underappreciated history. When governments are locked in public posturing, these back channels allow adversaries to test positions, build trust, and explore compromises without the cost of official commitment.</p><p>In South Asia, Track II initiatives between Indian and Pakistani scholars have maintained communication during periods of severe diplomatic rupture. In the Middle East, similar processes have laid groundwork for eventual formal talks.</p><p>Track II is not a substitute for official diplomacy. But it is an indispensable complement — and one that deserves far greater institutional support.</p>`
+  },
+  {
+    tag: 'Climate',
+    date: 'September 2024',
+    title: 'The Pacific Is Disappearing. The World Is Not Listening.',
+    excerpt: 'For low-lying island nations, climate change is not a future threat — it is an existential present. Their diplomats are fighting for their peoples\' survival at every COP.',
+    content: `<p>Tuvalu's foreign minister once delivered a COP speech standing knee-deep in the ocean. The image was not metaphor — it was geography. Sea levels around Tuvalu have risen by 3.9mm per year since 1993, and storm surges now regularly flood the capital, Funafuti.</p><p>The Alliance of Small Island States (AOSIS) has been one of the most vocal coalitions in climate negotiations, pushing for 1.5°C warming limits long before the Paris Agreement enshrined the target. Yet their emissions are negligible — the injustice is structural and mathematical.</p><p>The legal and philosophical questions are profound: what happens to a state when its territory disappears beneath the ocean? Do its people retain citizenship? Does it keep its UN seat? These are not theoretical — they will require answers within decades.</p><p>The international community owes these nations not charity, but justice.</p>`
+  },
+  {
+    tag: 'Opinion',
+    date: 'July 2024',
+    title: 'Why I Still Believe in the United Nations',
+    excerpt: 'Critics are right that the UN is flawed. But in a world without it, those flaws would look minor compared to the alternative.',
+    content: `<p>It has become fashionable to dismiss the United Nations as toothless, bureaucratic, and captured by great power politics. The critics are not wrong. The Security Council's veto structure is a relic of 1945. The Human Rights Council has seated authoritarian abusers. Peacekeeping missions have failed catastrophically in Bosnia and Rwanda.</p><p>And yet. The UN's specialized agencies — UNICEF, UNHCR, WHO, WFP — deliver measurable, concrete good in the world every single day. The Sustainable Development Goals, imperfect as they are, created a shared global framework for progress. The International Court of Justice provides a forum, however slow, for the peaceful adjudication of state disputes.</p><p>The question is not "is the UN perfect?" The answer is obviously no. The question is: "Is the world better with it than without it?" I believe, still, that the answer is yes — and that the task of my generation is reform, not abandonment.</p>`
+  },
+  {
+    tag: 'Policy',
+    date: 'May 2024',
+    title: 'The New Scramble: Critical Minerals and 21st Century Geopolitics',
+    excerpt: 'Cobalt from Congo, lithium from Chile, rare earths from China. The green energy transition is reshaping geopolitical competition in ways we are only beginning to understand.',
+    content: `<p>The clean energy transition was supposed to free us from the geopolitics of oil. Instead, it has created a new map of dependency — one drawn not in crude oil fields, but in lithium deposits, cobalt mines, and rare earth processing plants.</p><p>The Democratic Republic of Congo holds over 70% of the world's cobalt reserves. China controls roughly 60% of the world's rare earth processing capacity. Chile, Australia, and Argentina sit atop the lithium triangle. These are the new strategic chokepoints.</p><p>The US, EU, and their allies have woken up to this reality — the Inflation Reduction Act, the EU's Critical Raw Materials Act, and a wave of bilateral mining deals all reflect a scramble to secure supply chains. But the risk is recreating the same patterns of extraction and dependency that defined the colonial era.</p><p>A truly just transition must include the countries that hold these resources — not as suppliers, but as partners.</p>`
+  }
+];
+
+let allPosts = [...posts];
+
+function renderPosts(list) {
+  const grid = document.getElementById('blog-grid');
+  grid.innerHTML = list.map((p, i) => `
+    <article class="blog-card" onclick="openModal(${posts.indexOf(p)})">
+      <div class="blog-card-color" style="background:${colors[i % colors.length]}"></div>
+      <div class="blog-card-body">
+        <div class="blog-meta">
+          <span class="blog-tag">${p.tag}</span>
+          <span class="blog-date">${p.date}</span>
+        </div>
+        <h2>${p.title}</h2>
+        <p>${p.excerpt}</p>
+        <span class="blog-read">Read Essay →</span>
+      </div>
+    </article>
+  `).join('');
+}
+
+function filterPosts(tag, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const filtered = tag === 'all' ? posts : posts.filter(p => p.tag === tag);
+  renderPosts(filtered);
+}
+
+function openModal(i) {
+  const p = posts[i];
+  document.getElementById('modal-tag').textContent = p.tag;
+  document.getElementById('modal-title').textContent = p.title;
+  document.getElementById('modal-byline').textContent = `Tanisha Agrawal · ${p.date}`;
+  document.getElementById('modal-content').innerHTML = p.content;
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modal-overlay') || e.currentTarget.classList.contains('modal-close')) {
+    document.getElementById('modal-overlay').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+}
+
+renderPosts(posts);
+</script>
+</body>
+</html>

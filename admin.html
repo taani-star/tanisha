@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Tanisha Agrawal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --cream: #F5F0E8; --ink: #1A1410; --red: #C8372D;
+    --gold: #D4922B; --teal: #1D7E6A; --navy: #1B3A5C; --warm-gray: #8C8070;
+  }
+  body { background: #f0ece3; color: var(--ink); font-family: 'Source Serif 4', Georgia, serif; min-height: 100vh; }
+
+  /* LOGIN */
+  #login-screen {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: var(--navy);
+  }
+  .login-box {
+    background: var(--cream); padding: 3.5rem; width: 100%; max-width: 420px;
+    text-align: center;
+  }
+  .login-eyebrow { font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--red); margin-bottom: 0.5rem; }
+  .login-box h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2.2rem; font-weight: 700; margin-bottom: 2rem; }
+  .login-box input {
+    width: 100%; padding: 0.85rem 1rem; margin-bottom: 1rem;
+    border: 1px solid rgba(26,20,16,0.2); background: #fff;
+    font-family: 'Source Serif 4', Georgia, serif; font-size: 0.95rem;
+    outline: none; transition: border-color 0.2s;
+  }
+  .login-box input:focus { border-color: var(--navy); }
+  .login-btn {
+    width: 100%; padding: 0.9rem; background: var(--navy); color: #fff;
+    border: none; cursor: pointer; font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 0.82rem; letter-spacing: 0.1em; text-transform: uppercase;
+    transition: background 0.2s;
+  }
+  .login-btn:hover { background: var(--red); }
+  .login-hint { margin-top: 1rem; font-size: 0.78rem; color: var(--warm-gray); font-style: italic; }
+  .login-error { color: var(--red); font-size: 0.85rem; margin-bottom: 1rem; display: none; }
+
+  /* ADMIN */
+  #admin-screen { display: none; }
+
+  .admin-nav {
+    background: var(--navy); padding: 1rem 3rem;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .admin-nav-logo { font-family: 'Cormorant Garamond', Georgia, serif; color: #fff; font-size: 1.1rem; font-weight: 700; }
+  .admin-nav-right { display: flex; align-items: center; gap: 1.5rem; }
+  .admin-nav-right a { color: rgba(255,255,255,0.6); text-decoration: none; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; transition: color 0.2s; }
+  .admin-nav-right a:hover { color: var(--gold); }
+  .logout-btn { background: none; border: 1px solid rgba(255,255,255,0.25); color: rgba(255,255,255,0.6); padding: 0.35rem 0.9rem; cursor: pointer; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; font-family: 'Source Serif 4', Georgia, serif; transition: all 0.2s; }
+  .logout-btn:hover { border-color: var(--red); color: var(--red); }
+
+  .admin-body { max-width: 1100px; margin: 0 auto; padding: 3rem 2rem 5rem; }
+
+  .admin-tabs { display: flex; gap: 0; margin-bottom: 3rem; border-bottom: 2px solid rgba(26,20,16,0.12); }
+  .admin-tab {
+    padding: 0.9rem 2rem; background: none; border: none;
+    font-family: 'Source Serif 4', Georgia, serif; font-size: 0.9rem;
+    letter-spacing: 0.05em; cursor: pointer; color: var(--warm-gray);
+    border-bottom: 3px solid transparent; margin-bottom: -2px; transition: all 0.2s;
+  }
+  .admin-tab:hover { color: var(--ink); }
+  .admin-tab.active { color: var(--ink); border-bottom-color: var(--red); font-weight: 600; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+  .panel-header h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.8rem; font-weight: 700; }
+
+  /* FORM STYLES */
+  .form-card { background: #fff; padding: 2.5rem; border: 1px solid rgba(26,20,16,0.1); margin-bottom: 2rem; }
+  .form-card h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.3rem; font-weight: 700; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(26,20,16,0.1); }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .form-group { display: flex; flex-direction: column; margin-bottom: 1rem; }
+  .form-group label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.4rem; color: var(--warm-gray); font-weight: 600; }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    padding: 0.75rem 1rem; border: 1px solid rgba(26,20,16,0.2); background: var(--cream);
+    font-family: 'Source Serif 4', Georgia, serif; font-size: 0.95rem;
+    outline: none; transition: border-color 0.2s;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus { border-color: var(--navy); background: #fff; }
+  .form-group textarea { resize: vertical; min-height: 200px; }
+
+  /* FILE DROP */
+  .file-drop {
+    border: 2px dashed rgba(26,20,16,0.2); padding: 2.5rem;
+    text-align: center; cursor: pointer; transition: all 0.2s;
+    background: var(--cream);
+  }
+  .file-drop:hover, .file-drop.drag-over { border-color: var(--navy); background: rgba(27,58,92,0.04); }
+  .file-drop-icon { font-size: 2rem; margin-bottom: 0.8rem; }
+  .file-drop p { font-size: 0.9rem; color: var(--warm-gray); }
+  .file-drop strong { color: var(--navy); }
+  .file-drop input { display: none; }
+
+  .photo-preview-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin-top: 1rem; }
+  .preview-item { position: relative; aspect-ratio: 1; background: #ddd; overflow: hidden; }
+  .preview-item img { width: 100%; height: 100%; object-fit: cover; }
+  .preview-remove {
+    position: absolute; top: 4px; right: 4px; width: 22px; height: 22px;
+    background: var(--red); color: #fff; border: none; cursor: pointer;
+    font-size: 0.75rem; display: flex; align-items: center; justify-content: center; border-radius: 50%;
+  }
+
+  .submit-btn {
+    padding: 0.85rem 2.5rem; background: var(--navy); color: #fff;
+    border: none; cursor: pointer; font-family: 'Source Serif 4', Georgia, serif;
+    font-size: 0.82rem; letter-spacing: 0.1em; text-transform: uppercase;
+    transition: background 0.2s;
+  }
+  .submit-btn:hover { background: var(--red); }
+
+  .success-msg {
+    display: none; background: #e8f5e9; border: 1px solid #a5d6a7;
+    padding: 1rem 1.5rem; color: #2e7d32; font-size: 0.9rem; margin-top: 1rem;
+  }
+
+  /* EXISTING POSTS TABLE */
+  .items-table { width: 100%; border-collapse: collapse; background: #fff; }
+  .items-table th { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--warm-gray); text-align: left; padding: 0.8rem 1rem; border-bottom: 2px solid rgba(26,20,16,0.1); }
+  .items-table td { padding: 1rem; border-bottom: 1px solid rgba(26,20,16,0.06); font-size: 0.9rem; vertical-align: middle; }
+  .items-table tr:hover td { background: rgba(245,240,232,0.5); }
+  .table-tag { display: inline-block; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 0.2rem 0.6rem; background: var(--cream); border: 1px solid rgba(26,20,16,0.15); }
+  .table-action { background: none; border: none; cursor: pointer; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--warm-gray); transition: color 0.2s; margin-right: 0.8rem; font-family: 'Source Serif 4', Georgia, serif; }
+  .table-action:hover { color: var(--red); }
+
+  @media (max-width: 700px) {
+    .admin-nav { padding: 1rem 1.5rem; }
+    .admin-body { padding: 2rem 1rem; }
+    .form-row { grid-template-columns: 1fr; }
+    .photo-preview-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <p class="login-eyebrow">Admin Portal</p>
+    <h1>Welcome Back,<br>Tanisha</h1>
+    <p class="login-error" id="login-error">Incorrect password. Try again.</p>
+    <input type="email" id="login-email" placeholder="your@email.com" value="tanisha@tanishaagrawal.com" />
+    <input type="password" id="login-password" placeholder="Password" />
+    <button class="login-btn" onclick="attemptLogin()">Sign In</button>
+    <p class="login-hint">Demo password: <strong>admin123</strong></p>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="admin-screen">
+  <nav class="admin-nav">
+    <span class="admin-nav-logo">TA · Admin</span>
+    <div class="admin-nav-right">
+      <a href="index.html" target="_blank">View Site ↗</a>
+      <button class="logout-btn" onclick="logout()">Log Out</button>
+    </div>
+  </nav>
+
+  <div class="admin-body">
+
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="switchTab('blog', this)">✍ Blog Posts</button>
+      <button class="admin-tab" onclick="switchTab('photos', this)">📷 Photos</button>
+    </div>
+
+    <!-- BLOG TAB -->
+    <div class="tab-panel active" id="tab-blog">
+      <div class="panel-header">
+        <h2>Blog Posts</h2>
+      </div>
+
+      <div class="form-card">
+        <h3>Add New Post</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Post Title *</label>
+            <input type="text" id="post-title" placeholder="e.g. The Future of NATO Expansion" />
+          </div>
+          <div class="form-group">
+            <label>Category</label>
+            <select id="post-tag">
+              <option>Policy</option>
+              <option>Human Rights</option>
+              <option>Diplomacy</option>
+              <option>Climate</option>
+              <option>Opinion</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Short Excerpt (shown on blog grid) *</label>
+          <input type="text" id="post-excerpt" placeholder="A one or two sentence summary of your post..." />
+        </div>
+        <div class="form-group">
+          <label>Full Post Content *</label>
+          <textarea id="post-content" placeholder="Write your full essay or article here. You can use line breaks to separate paragraphs — each paragraph will be formatted automatically."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Publish Date</label>
+            <input type="date" id="post-date" />
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="post-status">
+              <option>Published</option>
+              <option>Draft</option>
+            </select>
+          </div>
+        </div>
+        <button class="submit-btn" onclick="savePost()">Publish Post</button>
+        <div class="success-msg" id="post-success">✓ Post saved successfully! It will appear on your blog page.</div>
+      </div>
+
+      <div class="form-card">
+        <h3>Existing Posts</h3>
+        <table class="items-table" id="posts-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="posts-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PHOTOS TAB -->
+    <div class="tab-panel" id="tab-photos">
+      <div class="panel-header">
+        <h2>Photo Gallery</h2>
+      </div>
+
+      <div class="form-card">
+        <h3>Upload Photos</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Album / Category</label>
+            <select id="photo-tag">
+              <option>Travel</option>
+              <option>Conferences</option>
+              <option>Fieldwork</option>
+              <option>People</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Caption (optional)</label>
+            <input type="text" id="photo-caption" placeholder="e.g. Geneva, Switzerland · June 2024" />
+          </div>
+        </div>
+
+        <div class="file-drop" id="file-drop" onclick="document.getElementById('photo-input').click()">
+          <div class="file-drop-icon">↑</div>
+          <p><strong>Click to upload</strong> or drag &amp; drop photos here</p>
+          <p style="margin-top:0.4rem; font-size:0.8rem;">JPG, PNG, WEBP · Up to 10 photos at once</p>
+          <input type="file" id="photo-input" accept="image/*" multiple onchange="handleFiles(this.files)" />
+        </div>
+
+        <div class="photo-preview-grid" id="photo-preview"></div>
+
+        <button class="submit-btn" style="margin-top:1.5rem" onclick="savePhotos()">Add to Gallery</button>
+        <div class="success-msg" id="photo-success">✓ Photos added to your gallery!</div>
+      </div>
+
+      <div class="form-card">
+        <h3>Gallery Photos</h3>
+        <table class="items-table">
+          <thead>
+            <tr><th>Caption</th><th>Category</th><th>Date Added</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="photos-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// --- AUTH ---
+const DEMO_PASSWORD = 'admin123';
+
+function attemptLogin() {
+  const pw = document.getElementById('login-password').value;
+  if (pw === DEMO_PASSWORD) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('admin-screen').style.display = 'block';
+    renderPostsTable();
+    renderPhotosTable();
+    document.getElementById('post-date').value = new Date().toISOString().split('T')[0];
+  } else {
+    document.getElementById('login-error').style.display = 'block';
+  }
+}
+
+document.getElementById('login-password').addEventListener('keydown', e => { if (e.key === 'Enter') attemptLogin(); });
+
+function logout() {
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('admin-screen').style.display = 'none';
+  document.getElementById('login-password').value = '';
+}
+
+// --- TABS ---
+function switchTab(name, btn) {
+  document.querySelectorAll('.admin-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+// --- BLOG DATA ---
+let posts = [
+  { title: 'Sanctions and Civilian Harm: Who Really Pays the Price?', tag: 'Policy', date: '2025-03-01', status: 'Published' },
+  { title: 'The Invisible Crisis: Statelessness in South and Southeast Asia', tag: 'Human Rights', date: '2025-01-15', status: 'Published' },
+  { title: 'Track II Diplomacy: Can Back Channels Save Front-Line Conflicts?', tag: 'Diplomacy', date: '2024-11-20', status: 'Published' },
+];
+
+function savePost() {
+  const title = document.getElementById('post-title').value.trim();
+  const excerpt = document.getElementById('post-excerpt').value.trim();
+  const content = document.getElementById('post-content').value.trim();
+  if (!title || !excerpt || !content) { alert('Please fill in Title, Excerpt, and Content.'); return; }
+  posts.unshift({
+    title,
+    tag: document.getElementById('post-tag').value,
+    date: document.getElementById('post-date').value,
+    status: document.getElementById('post-status').value
+  });
+  renderPostsTable();
+  document.getElementById('post-title').value = '';
+  document.getElementById('post-excerpt').value = '';
+  document.getElementById('post-content').value = '';
+  const msg = document.getElementById('post-success');
+  msg.style.display = 'block';
+  setTimeout(() => msg.style.display = 'none', 3500);
+}
+
+function renderPostsTable() {
+  document.getElementById('posts-tbody').innerHTML = posts.map((p, i) => `
+    <tr>
+      <td>${p.title}</td>
+      <td><span class="table-tag">${p.tag}</span></td>
+      <td>${p.date}</td>
+      <td style="color:${p.status === 'Published' ? '#1D7E6A' : '#8C8070'}">${p.status}</td>
+      <td>
+        <button class="table-action" onclick="deletePost(${i})">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function deletePost(i) {
+  if (confirm('Delete this post?')) { posts.splice(i, 1); renderPostsTable(); }
+}
+
+// --- PHOTOS ---
+let photoFiles = [];
+let galleryPhotos = [
+  { caption: 'Geneva, Switzerland', tag: 'Travel', date: '2025-01-10' },
+  { caption: 'UN Headquarters, New York', tag: 'Conferences', date: '2024-11-05' },
+  { caption: 'Bangkok, Thailand', tag: 'Fieldwork', date: '2024-09-18' },
+];
+
+function handleFiles(files) {
+  photoFiles = Array.from(files);
+  const preview = document.getElementById('photo-preview');
+  preview.innerHTML = photoFiles.map((f, i) => {
+    const url = URL.createObjectURL(f);
+    return `<div class="preview-item"><img src="${url}" /><button class="preview-remove" onclick="removePreview(${i})">×</button></div>`;
+  }).join('');
+}
+
+function removePreview(i) {
+  photoFiles.splice(i, 1);
+  const dt = new DataTransfer();
+  photoFiles.forEach(f => dt.items.add(f));
+  document.getElementById('photo-input').files = dt.files;
+  handleFiles(dt.files);
+}
+
+// Drag & drop
+const dropZone = document.getElementById('file-drop');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault(); dropZone.classList.remove('drag-over');
+  handleFiles(e.dataTransfer.files);
+});
+
+function savePhotos() {
+  if (photoFiles.length === 0) { alert('Please select at least one photo.'); return; }
+  const caption = document.getElementById('photo-caption').value.trim() || 'Untitled';
+  const tag = document.getElementById('photo-tag').value;
+  const today = new Date().toISOString().split('T')[0];
+  photoFiles.forEach(f => galleryPhotos.unshift({ caption: `${caption} (${f.name})`, tag, date: today }));
+  renderPhotosTable();
+  photoFiles = [];
+  document.getElementById('photo-preview').innerHTML = '';
+  document.getElementById('photo-caption').value = '';
+  const msg = document.getElementById('photo-success');
+  msg.style.display = 'block';
+  setTimeout(() => msg.style.display = 'none', 3500);
+}
+
+function renderPhotosTable() {
+  document.getElementById('photos-tbody').innerHTML = galleryPhotos.map((p, i) => `
+    <tr>
+      <td>${p.caption}</td>
+      <td><span class="table-tag">${p.tag}</span></td>
+      <td>${p.date}</td>
+      <td><button class="table-action" onclick="deletePhoto(${i})">Delete</button></td>
+    </tr>
+  `).join('');
+}
+
+function deletePhoto(i) {
+  if (confirm('Remove this photo?')) { galleryPhotos.splice(i, 1); renderPhotosTable(); }
+}
+</script>
+</body>
+</html>
